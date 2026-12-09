@@ -22,5 +22,4 @@ public class EmployeeResponseDTO {
     private LocalDate joiningDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-
 }

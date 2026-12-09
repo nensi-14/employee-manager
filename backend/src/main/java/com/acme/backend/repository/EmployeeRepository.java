@@ -13,11 +13,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
             String firstName, String lastName, String department
     );
 
-    List<Employee> findBySalaryGreaterThan(BigDecimal minSalary);
-
     boolean existsByEmail(String Email);
 
-    List<Employee> findByDepartmentContainingIgnoreCase( String department);
+    boolean existsByEmailAndIdNot(String email,Long id);
+
+    List<Employee> findBySalaryGreaterThan(BigDecimal minSalary);
 
     List<Employee> findByJoiningDateGreaterThan(LocalDate date);
 

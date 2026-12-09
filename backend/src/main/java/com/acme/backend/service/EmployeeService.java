@@ -3,10 +3,14 @@ package com.acme.backend.service;
 import com.acme.backend.dto.EmployeeRequestDTO;
 import com.acme.backend.dto.EmployeeResponseDTO;
 import com.acme.backend.entity.Employee;
+import com.acme.backend.exception.EmailAlreadyExistsException;
+import com.acme.backend.exception.EmployeeNotFoundException;
+import com.acme.backend.exception.SalaryGreaterThanNotFoundException;
 import com.acme.backend.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +40,12 @@ public class EmployeeService {
         Employee emp = new Employee();
         emp.setFirstName(request.getFirstName());
         emp.setLastName(request.getLastName());
+
+        if(employeeRepository.existsByEmail(request.getEmail())){
+            throw new EmailAlreadyExistsException("Email already exists");
+        }
         emp.setEmail(request.getEmail());
+
         emp.setPhone(request.getPhone());
         emp.setDepartment(request.getDepartment());
         emp.setSalary(request.getSalary());
@@ -69,17 +78,38 @@ public class EmployeeService {
 
     //2. if smth given in search then it will send those details eg searching through ID
     public EmployeeResponseDTO getEmployeeById(Long id) {
-        Employee emp = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("Employee not found with id " + id));
+        Employee emp = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id " + id));
         return mapToResponseDTO(emp);
+    }
+
+    //3 finding emp details if we have searched for find emp with salary greater than...
+    public List<EmployeeResponseDTO> getEmployeeHavingSalGreaterThan(BigDecimal salary){
+        List<Employee> employees = employeeRepository.findBySalaryGreaterThan(salary);
+        if (employees.isEmpty()) {
+            throw new SalaryGreaterThanNotFoundException(
+                    "No employee found with salary greater than " + salary
+            );
+        }
+        List<EmployeeResponseDTO> resultList = new ArrayList<>();
+        for (Employee emp : employees) {
+            EmployeeResponseDTO dto = mapToResponseDTO(emp);
+            resultList.add(dto);
+        }
+        return resultList;
     }
 
     //Updating employee
     public EmployeeResponseDTO updateEmployee(Long id, EmployeeRequestDTO request) {
-        Employee emp = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("Employee not found with id " + id));
+        Employee emp = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id " + id));
 
         emp.setFirstName(request.getFirstName());
         emp.setLastName(request.getLastName());
+
+        if(employeeRepository.existsByEmailAndIdNot(request.getEmail(), id)){
+            throw new EmailAlreadyExistsException("Another employee already has this email");
+        }
         emp.setEmail(request.getEmail());
+
         emp.setPhone(request.getPhone());
         emp.setDepartment(request.getDepartment());
         emp.setSalary(request.getSalary());
@@ -91,7 +121,7 @@ public class EmployeeService {
 
     //deleting employee
     public void deleteEmployee(Long id) {
-        Employee emp = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("Employee not found with id " + id));
+        Employee emp = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id " + id));
         employeeRepository.delete(emp);
     }
 
