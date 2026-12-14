@@ -14,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
+@CrossOrigin(origins = "http://localhost:5173")  // cors letting frontend call our backend
 @RequiredArgsConstructor
 public class EmployeeController {
 
