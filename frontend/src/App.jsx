@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import "./App.css";
 
 function App() {
     const [employees, setEmployees] = useState([]);
@@ -12,10 +13,9 @@ function App() {
     async function fetchEmployees() {
         setLoading(true);
         setError("");
+
         try {
-            const response = await axios.get(
-                "http://localhost:8080/api/employees"
-            );
+            const response = await axios.get( "http://localhost:8080/api/employees" );
             setEmployees(response.data);
         } catch (err) {
             setError("Failed to load employees");
@@ -26,31 +26,34 @@ function App() {
     }
 
     useEffect(() => {
-        fetchEmployees();
+      fetchEmployees();
     }, []);
 
   async function searchEmployees() {
-    setLoading(true);
     setError("");
     setSearchMessage("");
 
+    const trimmedSearch = search.trim();
+
+    if (trimmedSearch === "" || /^\d+$/.test(trimmedSearch)) {
+      setEmployees([]);
+    setSearchMessage("Please enter a name or department using letters.");
+    return; }
+
+    if (searchMode === "id" && !/^[1-9]\d*$/.test(trimmedSearch)) {
+      setEmployees([]);
+    setSearchMessage("Please enter a valid positive employee ID.");
+    return; }
+
+    setLoading(true);
+
     try {
       if(searchMode==="name"){
-        const response = await axios.get(
-            "http://localhost:8080/api/employees",
-            {
-                params: {
-                    search: search
-                }
-            }
-        );
+        const response = await axios.get( "http://localhost:8080/api/employees", { params: { search: trimmedSearch}} );
         setEmployees(response.data);
       }
       else{
-        const response = await axios.get(
-          `http://localhost:8080/api/employees/${search}`,
-
-        );
+        const response = await axios.get( `http://localhost:8080/api/employees/${trimmedSearch}` );
         setEmployees([response.data]);
       }
     } 
@@ -75,41 +78,55 @@ function App() {
     fetchEmployees();
   }
 
+  async function deleteEmployee(id) {
+    const confirmDelete = window.confirm("Are you sure you want to delete this employee?");
+    if(!confirmDelete) //means if false(cancel) then return
+      return;
+    try{
+      await axios.delete( `http://localhost:8080/api/employees/${id}`);
+      setEmployees(employees.filter((emp) => emp.id !== id));
+    } catch(err){
+      console.log(err);
+      setError("Failed to delete employee.");
+    }
+  }
+
+  
+//editing part
+
+
     if (loading) return <h2>Loading employees...</h2>;
+    if(error) return <h2> {error}</h2>;
   
     return (
-        <div>
-            <h1>Employees</h1>
+        <div className="app-container">
+            <h1 className= "page-title">Employees</h1>
 
-            <select       
+            <div className= "search-section">
+
+            <select className ="search-mode"      
               value={searchMode}  
               onChange={(e) => setSearchMode(e.target.value)}
             >     {/* select creates a dropdown*/}
               <option value="name">Name / Department</option>
               <option value="id">Employee ID</option>
             </select>
-
-            <input type="text" placeholder={
+          
+            <input className ="search-input" type="text" placeholder={
                                 searchMode === "name"
                                 ? "Search by name or department..."
-                                : "Enter employee ID..."
-                              }
+                                : "Enter employee ID..." }
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    style={{ marginBottom: "20px" }}
-                    
-            />
-            <button onClick = {searchEmployees}>
-              Search 
-            </button> 
+                    onChange={(e) => setSearch(e.target.value)} />
 
-            <button onClick = {clearSearch}>
-              Clear
-            </button>
+            <button className="search-button" onClick = {searchEmployees}> Search  </button> 
 
-
-            <table border="1" cellPadding="5">
-                <thead>
+            <button className="clear-button" onClick = {clearSearch}>  Clear </button>
+              </div>
+              
+            <div className="table-container">
+            <table className="employee-table">
+                <thead className="table-header">
                     <tr>
                         <th>ID</th>
                         <th>First Name</th>
@@ -118,10 +135,11 @@ function App() {
                         <th>Department</th>
                         <th>Salary</th>
                         <th>Joining Date</th>
+                        <th colSpan="2">Actions</th>
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody className="table-body" >
                   {employees.length > 0 ? (
                     employees.map((emp) => (
                       <tr key={emp.id}>
@@ -130,17 +148,24 @@ function App() {
                         <td>{emp.lastName}</td>
                         <td>{emp.email}</td>
                         <td>{emp.department}</td>
-                        <td>{emp.salary}</td>
-                        <td>{emp.joiningDate}</td>
+                        <td>₹{emp.salary.toLocaleString("en-IN")}</td>
+                        <td>{new Date(emp.joiningDate).toLocaleDateString("en-IN",{
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric"
+                        })}</td>
+                        <td><button className="delete-button " onClick={() => deleteEmployee(emp.id)}> Delete</button></td>
+                        <td><button className="edit-button " onClick={() => editEmployee(emp.id)}> Edit </button> </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="7"> {searchMessage|| "No employees found."} </td>   {/* colspan means in all six column display this msg */}
+                      <td colSpan="8"> {searchMessage|| "No employees found."} </td>   {/* colspan means in all 7 column display this msg */}
                     </tr>
                   )}
                 </tbody>
             </table>
+            </div>
         </div>
     );
 }
