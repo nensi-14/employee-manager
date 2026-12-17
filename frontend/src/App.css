@@ -6,7 +6,7 @@ body {
 }
 
 .app-container {
-    max-width: 1200px;
+    max-width: 950px;
     margin: 30px auto;
     padding: 30px;
     background-color: #ffffff;
@@ -15,7 +15,7 @@ body {
 
 .page-title {
     color: #30345c;
-    font-size: 35px;
+    font-size: 40px;
     margin-bottom: 25px;
 }
 
@@ -26,7 +26,8 @@ body {
     align-items: center;
     gap: 12px;
     width:100%;
-    margin-bottom: 25px;
+    margin-bottom: 15px;
+    margin-top: 20px;
 }
 
 .search-mode {
@@ -43,9 +44,9 @@ body {
 .search-input {
     flex: 1;
     padding: 11px 14px;
-    border: 1px solid #deddeb;
+    border: 1.4px solid #cac7ee;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 15px;
     min-width : 0;
 }
 
@@ -59,6 +60,9 @@ body {
     font-weight: 600;
     cursor: pointer;
 }
+.search-button:hover {
+    background-color: #55518e;
+}
 
 .clear-button {
     padding: 11px 22px;
@@ -70,6 +74,9 @@ body {
     font-weight: 600;
     cursor: pointer;
 
+}
+.clear-button:hover {
+    background-color: #d4d2f1;
 }
 
 .employee-table {
@@ -161,5 +168,170 @@ body {
     }
     .search-input {
         flex: 1 1 100%;
+    }
+}
+
+
+/*employee form css*/
+
+
+.add-button {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 12px 17px;
+    background-color: #6865a8;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-button:hover {
+    background-color: #55518e;
+}
+
+
+.employee-form-page {
+    width: 800px;
+    max-width: 800px;
+    box-sizing: border-box;
+    margin: 40px auto;
+    padding: 35px;
+    background-color: #ffffff;
+    border-radius: 15px;
+}
+
+.form-title {
+    color: #30345c;
+    font-size: 37px;
+    margin-top: 0;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+
+.employee-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: #30345c;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #deddeb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #30345c;
+    font-size: 16.5px;
+    font-family: Arial, sans-serif;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: #6865a8;
+    box-shadow: 0 0 0 3px rgba(104, 101, 168, 0.13);
+}
+
+.form-control::placeholder {
+    color: #9998ad;
+}
+
+
+.error-text {
+    color: #c34b5a;
+    font-size: 15px;
+    margin: 1px 0 0;
+}
+
+
+
+.form-buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.save-button,
+.cancel-button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.save-button {
+    background-color: #6865a8;
+    color: white;
+}
+
+.save-button:hover {
+    background-color: #55518e;
+}
+
+.save-button:disabled {
+    background-color: #aaa8c9;
+    cursor: not-allowed;
+}
+
+.cancel-button {
+    background-color: #eeedf7;
+    color: #494875;
+}
+
+.cancel-button:hover {
+    background-color: #dedced;
+}
+
+
+
+@media (max-width: 768px) {
+    .employee-form-page {
+        width: 800;
+        margin: 20px auto;
+        padding: 22px;
+    }
+
+    .form-title {
+        font-size: 28px;
+    }
+
+    .employee-form {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .form-buttons {
+        flex-direction: column;
+    }
+
+    .save-button,
+    .cancel-button {
+        width: 100%;
     }
 }

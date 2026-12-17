@@ -23,7 +23,7 @@ function EmployeeList() {
             const response = await axios.get( "http://localhost:8080/api/employees" );
             setEmployees(response.data);
         } catch (err) {
-            setError("Failed to load employees");
+            setError("Unable to load employees. Please check your server connection and try again.");
             console.log(err);
         } finally {
             setLoading(false);
@@ -163,14 +163,17 @@ function editEmployee(id) {
                         <td>{emp.firstName}</td>
                         <td>{emp.lastName}</td>
                         <td>{emp.email}</td>
-                        <td>{emp.phone}</td>
+                        <td>{emp.phone ? emp.phone : "-"}</td>
                         <td>{emp.department}</td>
                         <td>₹{emp.salary.toLocaleString("en-IN")}</td>
-                        <td>{new Date(emp.joiningDate).toLocaleDateString("en-IN",{
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric"
-                        })}</td>
+                        <td>
+                            {emp.joiningDate
+                                ? new Date(emp.joiningDate).toLocaleDateString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric" })
+                                : "-"}
+                        </td>
                         <td><button className="delete-button " onClick={() => deleteEmployee(emp.id)}> Delete</button></td>
                         <td><button className="edit-button " onClick={() => editEmployee(emp.id)}> Edit </button> </td>
                       </tr>

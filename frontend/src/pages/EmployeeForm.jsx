@@ -120,53 +120,61 @@ function EmployeeForm() {
     }   
 
     return(
-    <div>
-        <h1>{isEdit ? "Edit Employee" : "Add Employee"}</h1>
-        {errors.general && ( <p className="error">{errors.general}</p> )}
-        <form onSubmit={handleSubmit} >
-            <div>
+    <div className= "employee-form-page">
+
+        <h1 className="form-title" >
+            {isEdit ? "Edit Employee" : "Add Employee"} </h1>
+        {errors.general && ( <p className="error-text">{errors.general}</p> )}
+
+        <form onSubmit={handleSubmit} className="employee-form">
+            <div className="form-group">
                 <label>First Name</label>
                 <input
+                    className="form-control"
                     type="text"
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleChange}  />
-                    {errors.firstName && ( <p className="error">{errors.firstName}</p> )}    
+                    {errors.firstName && ( <p className="error-text"> {errors.firstName}</p> )}    
             </div>
 
-            <div>
+            <div className="form-group">
                 <label>Last Name</label>
                 <input
+                    className="form-control"
                     type="text"
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleChange}  />
-                    {errors.lastName && ( <p className="error">{errors.lastName}</p> )} 
+                    {errors.lastName && ( <p className="error-text">{errors.lastName}</p> )} 
             </div>
 
-            <div>
+            <div className="form-group">
                 <label>Email</label>
                 <input
+                    className="form-control"
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}  />
-                    {errors.email && ( <p className="error">{errors.email}</p> )} 
+                    {errors.email && ( <p className="error-text">{errors.email}</p> )} 
             </div>
             
-            <div>
+            <div className="form-group">
                 <label>Phone</label>
                 <input
+                    className="form-control"
                     type="tel"
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}  />
-                    {errors.phone && ( <p className="error">{errors.phone}</p> )} 
+                    {errors.phone && ( <p className="error-text">{errors.phone}</p> )} 
             </div>
 
-            <div>
+            <div className="form-group">
                 <label>Department</label>
                 <select
+                    className="form-control"
                     name="department"
                     value={formData.department}
                     onChange={handleChange}  >
@@ -179,35 +187,40 @@ function EmployeeForm() {
                 <option value="Marketing">Marketing</option>
                 <option value="Operations">Operations</option>
                 </select>
-                {errors.department && ( <p className="error">{errors.department}</p> )} 
+                {errors.department && ( <p className="error-text">{errors.department}</p> )} 
             </div>
 
-             <div>
+             <div className="form-group">
                 <label>Salary</label>
                 <input
+                    className="form-control"
                     type="number"
                     name="salary"
                     value={formData.salary}
                     onChange={handleChange}  />
-                    {errors.salary && ( <p className="error">{errors.salary}</p> )} 
+                    {errors.salary && ( <p className="error-text">{errors.salary}</p> )} 
             </div>
 
-            <div>
+            <div className="form-group">
                 <label>Joining Date</label>
                 <input
+                    className="form-control"
                     type="date"
                     name="joiningDate"
                     value={formData.joiningDate}
                     onChange={handleChange}  />
-                    {errors.joiningDate && ( <p className="error">{errors.joiningDate}</p> )} 
+                    {errors.joiningDate && ( <p className="error-text">{errors.joiningDate}</p> )} 
             </div>
 
-            <button type="submit">
+            <div className="form-buttons">
+
+            <button type="submit" className="save-button" >
                 {isEdit ? "Update Employee" : "Add Employee"}
             </button>
 
-            <button type="button" onClick={() => navigate("/employees")}>
+            <button type="button" className="cancel-button" onClick={() => navigate("/employees")}>
                 Cancel   </button>
+            </div>
 
         </form>
     </div>
