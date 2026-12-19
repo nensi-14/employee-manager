@@ -37,7 +37,7 @@ body {
     background-color: #cac3f6;
     color: #30345c;
     font-size: 14px;
-    font-weight: 501;
+    font-weight: 600;
     flex-shrink: 0;
 }
 
@@ -312,7 +312,8 @@ body {
 
 @media (max-width: 768px) {
     .employee-form-page {
-        width: 800;
+        width: 100%;
+        max-width: 800px;
         margin: 20px auto;
         padding: 22px;
     }
@@ -335,3 +336,48 @@ body {
         width: 100%;
     }
 }
+
+
+.search-input:focus,
+.search-mode:focus {
+    outline: none;
+    border-color: #6865a8;
+    box-shadow: 0 0 0 3px rgba(104, 101, 168, 0.13);
+}
+
+.table-body tr {
+    transition: background-color 0.2s ease;
+}
+
+
+.search-button,
+.clear-button,
+.add-button {
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.search-button:active,
+.clear-button:active,
+.add-button:active {
+    transform: scale(0.97);
+}
+
+@media (max-width: 768px) {
+    .search-section {
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1 1 100%;
+    }
+
+    .search-mode {
+        flex: 1 1 100%;
+    }
+
+    .search-button,
+    .clear-button {
+        flex: 1;
+    }
+}
+

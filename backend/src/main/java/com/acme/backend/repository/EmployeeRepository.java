@@ -15,11 +15,5 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     boolean existsByEmail(String Email);
 
-    boolean existsByEmailAndIdNot(String email,Long id);
-
-    List<Employee> findBySalaryGreaterThan(BigDecimal minSalary);
-
-    List<Employee> findByJoiningDateGreaterThan(LocalDate date);
-
-    List<Employee> findBySalaryBetween( BigDecimal min, BigDecimal max );
+    boolean existsByEmailAndIdNot(String email, Long id);
 }

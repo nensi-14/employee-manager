@@ -5,7 +5,6 @@ import com.acme.backend.dto.EmployeeResponseDTO;
 import com.acme.backend.entity.Employee;
 import com.acme.backend.exception.EmailAlreadyExistsException;
 import com.acme.backend.exception.EmployeeNotFoundException;
-import com.acme.backend.exception.SalaryGreaterThanNotFoundException;
 import com.acme.backend.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -80,22 +79,6 @@ public class EmployeeService {
     public EmployeeResponseDTO getEmployeeById(Long id) {
         Employee emp = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id " + id));
         return mapToResponseDTO(emp);
-    }
-
-    //3 finding emp details if we have searched for find emp with salary greater than...
-    public List<EmployeeResponseDTO> getEmployeeHavingSalGreaterThan(BigDecimal salary){
-        List<Employee> employees = employeeRepository.findBySalaryGreaterThan(salary);
-        if (employees.isEmpty()) {
-            throw new SalaryGreaterThanNotFoundException(
-                    "No employee found with salary greater than " + salary
-            );
-        }
-        List<EmployeeResponseDTO> resultList = new ArrayList<>();
-        for (Employee emp : employees) {
-            EmployeeResponseDTO dto = mapToResponseDTO(emp);
-            resultList.add(dto);
-        }
-        return resultList;
     }
 
     //Updating employee

@@ -40,12 +40,6 @@ public class EmployeeController {
         return ResponseEntity.ok(employee);
     }
 
-    @GetMapping("/salary-greater-than")
-    public ResponseEntity<List<EmployeeResponseDTO>> getEmployeeHavingSalGreaterThan(@RequestParam BigDecimal salary){
-        List<EmployeeResponseDTO> employees = employeeService.getEmployeeHavingSalGreaterThan(salary);
-        return ResponseEntity.ok(employees);
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDTO> updateEmployee(
             @PathVariable Long id,

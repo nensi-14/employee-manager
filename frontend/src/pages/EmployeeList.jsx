@@ -12,7 +12,9 @@ function EmployeeList() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
-    const [searchMode, setSearchMode] = useState("name");
+    const [department, setDepartment] = useState("");
+    const [appliedSearch, setAppliedSearch] = useState("");
+    const [appliedDepartment, setAppliedDepartment] = useState("");
     const [searchMessage, setSearchMessage] = useState("");
 
     async function fetchEmployees() {
@@ -34,59 +36,68 @@ function EmployeeList() {
       fetchEmployees();
     }, []);
 
-  async function searchEmployees() {
-    setError("");
-    setSearchMessage("");
+    const filteredEmployees = employees.filter((emp) => {
+        const matchesDepartment = appliedDepartment === "" ||
+            emp.department === appliedDepartment;
 
-    const trimmedSearch = search.trim();
+        const matchesSearch = appliedSearch === ""
+            ? true
+            : /^\d+$/.test(appliedSearch)
+                ? String(emp.id) === appliedSearch
+                : `${emp.firstName} ${emp.lastName}`
+                    .toLowerCase()
+                    .includes(appliedSearch.toLowerCase());
 
-    if (trimmedSearch === "") {
-        setEmployees([]);
-        setSearchMessage("Please enter something to search.");
-        return; }
+        return matchesDepartment && matchesSearch;
+    })
 
-    if(searchMode === "name" && /^\d+$/.test(trimmedSearch)) {
-        setEmployees([]);
-        setSearchMessage("Please enter a name or department using letters.");
-        return; }
+    .sort((a, b) => {
 
-    if (searchMode === "id" && !/^[1-9]\d*$/.test(trimmedSearch)) {
-      setEmployees([]);
-    setSearchMessage("Please enter a valid positive employee ID.");
-    return; }
-
-    setLoading(true);
-
-    try {
-      if(searchMode==="name"){
-        const response = await axios.get( "http://localhost:8080/api/employees", { params: { search: trimmedSearch}} );
-        setEmployees(response.data);
-      }
-      else{
-        const response = await axios.get( `http://localhost:8080/api/employees/${trimmedSearch}` );
-        setEmployees([response.data]);
-      }
-    } 
-    catch(err) {
-      if(err.response?.status === 404) {
-        setSearchMessage("No employee record found.");
-        setEmployees([]); }
-      else{
-        setError("Failed to search employees");
-        console.log(err); }
+    // No text search: sort by employee ID
+    if (appliedSearch === "") {
+        return a.id - b.id;
     }
-     finally {
-        setLoading(false);
-    }
-  }
 
-  async function clearSearch(){
-    setSearch("");        {/* will make that search box empty*/}
-    setSearchMode("name");
+    // Numeric search: exact ID matching is already handled
+    if (/^\d+$/.test(appliedSearch)) {
+        return a.id - b.id;
+    }
+
+    // Text search: sort by matching character position
+    const searchText = appliedSearch.toLowerCase();
+
+    const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+    const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+
+    const positionA = nameA.indexOf(searchText);
+    const positionB = nameB.indexOf(searchText);
+
+    if (positionA !== positionB) {
+        return positionA - positionB;
+    }
+
+    return nameA.localeCompare(nameB);
+});
+
+
+    async function searchEmployees() {
     setSearchMessage("");
     setError("");
-    fetchEmployees();
-  }
+
+    setAppliedSearch(search.trim());
+    setAppliedDepartment(department);
+}
+
+
+
+    async function clearSearch() {
+    setSearch("");
+    setDepartment("");
+    setAppliedSearch("");
+    setAppliedDepartment("");
+    setSearchMessage("");
+    setError("");
+}
 
   async function deleteEmployee(id) {
     const confirmDelete = window.confirm("Are you sure you want to delete this employee?");
@@ -115,29 +126,41 @@ function editEmployee(id) {
             <Link to="/employees/new" className="add-button">
                 + Add Employee </Link>
 
-            <div className= "search-section">
+            <div className="search-section">
 
-            <select className ="search-mode"      
-              value={searchMode}  
-              onChange={(e) => setSearchMode(e.target.value)}
-            >  
-               {/* select creates a dropdown*/}
+              <input className="search-input"
+                type="text"
+                placeholder="Search by employee name or ID..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}   />
 
-              <option value="name">Name / Department</option>
-              <option value="id">Employee ID</option>
-            </select>
-          
-            <input className ="search-input" type="text" placeholder={
-                                searchMode === "name"
-                                ? "Search by name or department..."
-                                : "Enter employee ID..." }
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)} />
+              <select  className="search-mode"
+                value={department}
+                onChange={(e) => {
+                  const selectedDepartment = e.target.value;
+                  setDepartment(selectedDepartment);
+                  setAppliedDepartment(selectedDepartment);  }}  >
 
-            <button className="search-button" onClick = {searchEmployees}> Search  </button> 
+                <option value="">All Departments</option>
+                <option value="Engineering">Engineering</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+                <option value="Sales">Sales</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Operations">Operations</option>
+             </select>
 
-            <button className="clear-button" onClick = {clearSearch}>  Clear </button>
-              </div>
+              <button className="search-button" onClick={searchEmployees}>
+                 Search
+              </button>
+
+              <button className="clear-button" onClick={clearSearch}>
+                 Clear
+              </button>
+
+            </div>
+
+
               
             <div className="table-container">
             <table className="employee-table">
@@ -156,8 +179,8 @@ function editEmployee(id) {
                 </thead>
 
                 <tbody className="table-body" >
-                  {employees.length > 0 ? (
-                    employees.map((emp) => (
+                  {filteredEmployees.length > 0 ? (
+                    filteredEmployees.map((emp) => (
                       <tr key={emp.id}>
                         <td>{emp.id}</td>
                         <td>{emp.firstName}</td>

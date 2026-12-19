@@ -42,7 +42,7 @@ public class DataLoader implements CommandLineRunner {
                     .firstName("Pratham")
                     .lastName("Panchal")
                     .email("prathm@acme.com")
-                    .phone("9537299579")
+                    .phone("1234567890")
                     .department("HR")
                     .salary(new BigDecimal("88000"))
                     .joiningDate(LocalDate.of(2025, 6, 24))
