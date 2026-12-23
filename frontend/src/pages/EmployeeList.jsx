@@ -17,23 +17,34 @@ function EmployeeList() {
     const [appliedDepartment, setAppliedDepartment] = useState("");
     const [searchMessage, setSearchMessage] = useState("");
 
-    async function fetchEmployees() {
-        setLoading(true);
-        setError("");
+    
+    useEffect(() => {
+    let ignore = false;
 
+    async function fetchEmployees() {
         try {
-            const response = await axios.get( "http://localhost:8080/api/employees" );
-            setEmployees(response.data);
+            const response = await axios.get(
+                "http://localhost:8080/api/employees"
+            );
+
+            if (!ignore) {
+                setEmployees(response.data);
+            }
         } catch (err) {
-            setError("Unable to load employees. Please check your server connection and try again.");
-            console.log(err);
+            if (!ignore) {
+                setError("Unable to load employees. Please check your server connection and try again.");
+                console.log(err);
+            }
         } finally {
-            setLoading(false);
+            if (!ignore) {
+                setLoading(false);
+            }
         }
     }
 
-    useEffect(() => {
-      fetchEmployees();
+    fetchEmployees();
+    return () => {
+        ignore = true; };
     }, []);
 
     const filteredEmployees = employees.filter((emp) => {
