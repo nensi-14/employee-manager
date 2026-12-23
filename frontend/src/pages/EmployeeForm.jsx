@@ -18,8 +18,8 @@ function EmployeeForm() {
     joiningDate: ""  });
     const [errors, setErrors] = useState({});
 
-    useEffect(() => { if (isEdit) 
-                        fetchEmployee(); }, [id]);
+    useEffect(() => {
+        if (!isEdit) return;
 
     async function fetchEmployee() {
             try {
@@ -37,6 +37,9 @@ function EmployeeForm() {
             catch (error) {
                 console.error("Error fetching employee:", error); }
         }
+
+            fetchEmployee();
+        }, [id, isEdit]);
 
     function handleChange(e) {
         const {name, value} = e.target;
